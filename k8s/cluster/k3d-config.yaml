@@ -1,0 +1,25 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: smartcity
+servers: 1
+agents: 2
+ports:
+  - port: 8880:80      # HTTP  — rediriger port 80  → 8880 sur le routeur
+    nodeFilters:
+      - loadbalancer
+  - port: 8843:443     # HTTPS — rediriger port 443 → 8843 sur le routeur
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: "120s"
+  k3s:
+    extraArgs:
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:*
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

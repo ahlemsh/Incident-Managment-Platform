@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartcity-config
+  namespace: {{ .Values.namespace }}
+data:
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "smartcity_db"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_PORT: "5672"
+  ENVIRONMENT: "development"
+  LOG_LEVEL: "INFO"
+  USER_SERVICE_URL: "http://user-service:8001"
+  INCIDENT_SERVICE_URL: "http://incident-service:8002"
+  DISPATCH_SERVICE_URL: "http://dispatch-service:8005"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:8006"
+  FRONTEND_URL: "http://{{ .Values.ingress.host }}{{ if .Values.ingress.frontendPort }}:{{ .Values.ingress.frontendPort }}{{ end }}"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USE_TLS: "true"
+  GOOGLE_REDIRECT_URI: "http://{{ .Values.ingress.host }}{{ if .Values.ingress.frontendPort }}:{{ .Values.ingress.frontendPort }}{{ end }}/api/v1/auth/google/callback"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-sql
+  namespace: {{ .Values.namespace }}
+data:
+  init.sql: |
+    CREATE SCHEMA IF NOT EXISTS users;
+    CREATE SCHEMA IF NOT EXISTS incidents;
+    CREATE SCHEMA IF NOT EXISTS duplicates;
+    CREATE SCHEMA IF NOT EXISTS prioritization;
+    CREATE SCHEMA IF NOT EXISTS assignments;
+    CREATE SCHEMA IF NOT EXISTS notifications;
+    CREATE SCHEMA IF NOT EXISTS technicians;
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config
+  namespace: {{ .Values.namespace }}
+data:
+  rabbitmq.conf: |
+    listeners.tcp.default = 5672
+    management.tcp.port = 15672
+    management.tcp.ip   = 0.0.0.0
+    log.console         = true
+    log.console.level   = info
+    log.file            = false
+    vm_memory_high_watermark.relative = 0.6
+    disk_free_limit.relative          = 1.5
+    heartbeat = 60
+  definitions.json: |
+    {
+      "vhosts": [{ "name": "/" }],
+      "exchanges": [
+        { "name": "smartcity.events", "vhost": "/", "type": "topic",  "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+        { "name": "smartcity.dlx",    "vhost": "/", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} }
+      ],
+      "queues": [
+        { "name": "incident.created",             "vhost": "/", "durable": true, "auto_delete": false, "arguments": { "x-dead-letter-exchange": "smartcity.dlx", "x-dead-letter-routing-key": "incident.created.dead" } },
+        { "name": "incident.status_changed",      "vhost": "/", "durable": true, "auto_delete": false, "arguments": { "x-dead-letter-exchange": "smartcity.dlx", "x-dead-letter-routing-key": "incident.status_changed.dead" } },
+        { "name": "dispatch.assigned",            "vhost": "/", "durable": true, "auto_delete": false, "arguments": { "x-dead-letter-exchange": "smartcity.dlx", "x-dead-letter-routing-key": "dispatch.assigned.dead" } },
+        { "name": "dispatch.accepted",            "vhost": "/", "durable": true, "auto_delete": false, "arguments": { "x-dead-letter-exchange": "smartcity.dlx", "x-dead-letter-routing-key": "dispatch.accepted.dead" } },
+        { "name": "incident.created.dead",        "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+        { "name": "incident.status_changed.dead", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+        { "name": "dispatch.assigned.dead",       "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+        { "name": "dispatch.accepted.dead",       "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} }
+      ],
+      "bindings": [
+        { "source": "smartcity.events", "vhost": "/", "destination": "incident.created",             "destination_type": "queue", "routing_key": "incident.created",             "arguments": {} },
+        { "source": "smartcity.events", "vhost": "/", "destination": "incident.status_changed",      "destination_type": "queue", "routing_key": "incident.status_changed",      "arguments": {} },
+        { "source": "smartcity.events", "vhost": "/", "destination": "dispatch.assigned",            "destination_type": "queue", "routing_key": "dispatch.assigned",            "arguments": {} },
+        { "source": "smartcity.events", "vhost": "/", "destination": "dispatch.accepted",            "destination_type": "queue", "routing_key": "dispatch.accepted",            "arguments": {} },
+        { "source": "smartcity.dlx",    "vhost": "/", "destination": "incident.created.dead",        "destination_type": "queue", "routing_key": "incident.created.dead",        "arguments": {} },
+        { "source": "smartcity.dlx",    "vhost": "/", "destination": "incident.status_changed.dead", "destination_type": "queue", "routing_key": "incident.status_changed.dead", "arguments": {} },
+        { "source": "smartcity.dlx",    "vhost": "/", "destination": "dispatch.assigned.dead",       "destination_type": "queue", "routing_key": "dispatch.assigned.dead",       "arguments": {} },
+        { "source": "smartcity.dlx",    "vhost": "/", "destination": "dispatch.accepted.dead",       "destination_type": "queue", "routing_key": "dispatch.accepted.dead",       "arguments": {} }
+      ],
+      "permissions": [],
+      "policies": []
+    }

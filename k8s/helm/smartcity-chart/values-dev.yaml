@@ -1,0 +1,40 @@
+# =============================================================================
+# Smart City — values pour développement local (k3d)
+# Usage: helm install smartcity ./smartcity-chart -f values-dev.yaml
+# =============================================================================
+
+# Pour dev local, les images sont chargées avec: k3d image import
+# Remplacez YOUR_DOCKERHUB_USERNAME par votre login Docker Hub
+registry: "ahlemsh"
+
+imageTag: "f837569"
+
+# Pour dev local k3d: utiliser les images locales (k3d image import)
+# au lieu d'essayer de pull depuis Docker Hub à chaque fois
+imagePullPolicy: IfNotPresent
+
+ingress:
+  host: smartcity.localtest.me
+
+# Moins de réplicas en dev pour économiser les ressources
+services:
+  api-gateway:
+    replicas: 1
+  user-service:
+    replicas: 1
+  incident-service:
+    replicas: 1
+  dispatch-service:
+    replicas: 1
+  notification-service:
+    replicas: 1
+
+frontend:
+  replicas: 1
+
+hpa:
+  enabled: false
+
+# Les secrets ne sont PAS ici — ils viennent de :
+#   - En local  : ./scripts/k8s-setup.sh  (lit votre .env)
+#   - En CI/CD  : GitHub Secrets → passés via --set au moment du helm upgrade

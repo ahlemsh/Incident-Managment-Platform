@@ -1,0 +1,14 @@
+# =============================================================================
+# Smart City — values pour HTTPS avec DuckDNS + Let's Encrypt
+# Usage: helm upgrade smartcity ./smartcity-chart -f values-dev.yaml -f values-https.yaml
+# Prérequis: cert-manager + webhook DuckDNS installés (./scripts/k8s-https-setup.sh)
+# =============================================================================
+
+# Remplacer par votre domaine DuckDNS
+ingress:
+  host: urbanwatch.duckdns.org
+  tls:
+    enabled: true
+    host: urbanwatch.duckdns.org
+    secretName: smartcity-tls
+    clusterIssuer: duckdns-letsencrypt-prod
