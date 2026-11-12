@@ -1,4 +1,4 @@
-# Incident Management Platform
+# Smart City — Incident Management Platform
 
 A production-ready microservices platform for urban incident reporting, prioritization, and technician dispatch.
 
@@ -12,38 +12,87 @@ Citizens report urban incidents (broken streetlights, potholes, water leaks, etc
 
 ---
 
-## Architecture
+## Application Architecture (Docker Compose)
 
 ```
-                        ┌─────────────────────────────────────────┐
-                        │             NGINX Ingress                │
-                        │    smartcity.localtest.me:8880           │
-                        └────────────┬──────────────┬─────────────┘
-                                     │              │
-                              /api/* │              │ /*
-                                     ▼              ▼
-                            ┌─────────────┐  ┌──────────────┐
-                            │ API Gateway │  │   Frontend   │
-                            │  :8000      │  │  :3000       │
-                            └──────┬──────┘  └──────────────┘
-                                   │
-              ┌────────────────────┼────────────────────┐
-              ▼                    ▼                    ▼
-    ┌──────────────┐    ┌──────────────────┐   ┌──────────────────┐
-    │ user-service │    │ incident-service │   │ dispatch-service │
-    │   :8001      │    │     :8002        │   │     :8005        │
-    └──────────────┘    └────────┬─────────┘   └──────────────────┘
-                                 │ RabbitMQ events
-                                 ▼
-                      ┌──────────────────────┐
-                      │ notification-service │
-                      │       :8006          │
-                      └──────────────────────┘
-                                 │
-                        ┌────────┴────────┐
-                        ▼                 ▼
-                   PostgreSQL          RabbitMQ
-                   (schemas)           (exchanges)
+Browser
+   ↓
+http://localhost:3000
+   ↓
+┌─────────────────────────────────┐
+│         Frontend (nginx)        │
+│            :3000                │
+│                                 │
+│  /api/* ───────────────────────►│──► API Gateway :8000
+│  /citizen/   → citizen app      │
+│  /technician/→ technician app   │
+│  /admin/     → admin app        │
+└─────────────────────────────────┘
+                                        ↓
+                        ┌───────────────┼───────────────┐
+                        ▼               ▼               ▼
+               user-service    incident-service  dispatch-service
+                  :8001             :8002             :8005
+                    │                 │                 │
+                    └────────┬────────┘                 │
+                             ▼                          ▼
+                        PostgreSQL              notification-service
+                        (schemas)                    :8006
+                             ▲                          │
+                             └──────────────────────────┘
+                                        │
+                                   RabbitMQ
+                                   (events)
+```
+
+---
+
+## Kubernetes Architecture (k3d + Helm)
+
+```
+Browser
+   ↓
+http://smartcity.localtest.me:8880
+   ↓
+┌─────────────────────────────────────┐
+│         k3d LoadBalancer            │
+│         Windows:8880 → cluster:80   │
+└──────────────┬──────────────────────┘
+               ↓
+┌─────────────────────────────────────┐
+│       NGINX Ingress Controller      │
+│              (pod)                  │
+│                                     │
+│  /api/* ───────────────────────────►│──► Service: api-gateway:8000
+│  /*     ───────────────────────────►│──► Service: frontend:3000
+└─────────────────────────────────────┘
+
+namespace: smartcity
+┌────────────────────────────────────────────────────┐
+│                                                    │
+│  Deployment: api-gateway      (2 replicas + HPA)  │
+│  Deployment: user-service     (2 replicas)         │
+│  Deployment: incident-service (2 replicas + HPA)  │
+│  Deployment: dispatch-service (2 replicas)         │
+│  Deployment: notification-service (2 replicas)     │
+│  Deployment: frontend         (2 replicas)         │
+│                                                    │
+│  StatefulSet: postgres-0  ← PersistentVolume 5Gi  │
+│  StatefulSet: rabbitmq-0  ← PersistentVolume 1Gi  │
+│                                                    │
+└────────────────────────────────────────────────────┘
+
+namespace: monitoring
+┌────────────────────────────────────────────────────┐
+│  Prometheus  ← scrape metrics from all pods        │
+│  Grafana     ← dashboards                          │
+│  Alertmanager← email alerts                        │
+└────────────────────────────────────────────────────┘
+
+namespace: argocd
+┌────────────────────────────────────────────────────┐
+│  ArgoCD ← watches Git repo → auto helm upgrade     │
+└────────────────────────────────────────────────────┘
 ```
 
 ---
