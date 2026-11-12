@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-sql
+  namespace: app
+data:
+  init.sql: |
+    -- Création des schémas PostgreSQL pour chaque microservice
+    CREATE SCHEMA IF NOT EXISTS users;
+    CREATE SCHEMA IF NOT EXISTS incidents;
+    CREATE SCHEMA IF NOT EXISTS duplicates;
+    CREATE SCHEMA IF NOT EXISTS prioritization;
+    CREATE SCHEMA IF NOT EXISTS assignments;
+    CREATE SCHEMA IF NOT EXISTS notifications;
+    CREATE SCHEMA IF NOT EXISTS technicians;

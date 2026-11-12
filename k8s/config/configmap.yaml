@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartcity-config
+  namespace: app
+data:
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "smartcity_db"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_PORT: "5672"
+  ENVIRONMENT: "development"
+  LOG_LEVEL: "INFO"
+  USER_SERVICE_URL: "http://user-service:8001"
+  INCIDENT_SERVICE_URL: "http://incident-service:8002"
+  DISPATCH_SERVICE_URL: "http://dispatch-service:8005"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:8006"
+  FRONTEND_URL: "http://localhost"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USE_TLS: "true"
+  SMTP_FROM_NAME: "Smart City"
+  JWT_ALGORITHM: "HS256"
+  JWT_ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+  JWT_REFRESH_TOKEN_EXPIRE_DAYS: "30"
+  VITE_API_URL: "/api"
