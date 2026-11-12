@@ -1,0 +1,20 @@
+{
+  "name": "smartcity-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev:citizen":    "pnpm --filter @smartcity/citizen dev",
+    "dev:technician": "pnpm --filter @smartcity/technician dev",
+    "dev:admin":      "pnpm --filter @smartcity/admin dev",
+    "build":          "pnpm --filter @smartcity/types build && pnpm --filter @smartcity/api-client build && pnpm --filter @smartcity/ui build && pnpm --filter @smartcity/citizen build && pnpm --filter @smartcity/technician build && pnpm --filter @smartcity/admin build",
+    "lint":           "pnpm -r lint",
+    "type-check":     "pnpm -r type-check"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}
