@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smartcity
+  namespace: argocd
+  annotations:
+    # Notifications ArgoCD (optionnel)
+    notifications.argoproj.io/subscribe.on-sync-succeeded.email: ""
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Wyssembh/Smart-city
+    targetRevision: main
+    path: k8s/helm/smartcity-chart
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: smartcity
+  syncPolicy:
+    automated:
+      prune: true        # supprime les ressources supprimées du chart
+      selfHeal: true     # resync si quelqu'un modifie le cluster manuellement
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
