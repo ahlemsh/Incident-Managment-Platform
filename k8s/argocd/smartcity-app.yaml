@@ -9,7 +9,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/Wyssembh/Smart-city
+    repoURL: https://github.com/ahlemsh/Incident-Managment-Platform
     targetRevision: main
     path: k8s/helm/smartcity-chart
     helm:

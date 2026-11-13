@@ -4,7 +4,7 @@ set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLUSTER="smartcity"
 NAMESPACE="smartcity"
-REGISTRY="wissembouhamda"
+REGISTRY="ahlemsh"
 TAG="local"
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'

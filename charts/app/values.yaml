@@ -1,0 +1,130 @@
+namespace: app
+
+image:
+  registry: ""       # ex: docker.io/ahlemsh
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+services:
+  apiGateway:
+    name: api-gateway
+    image: smartcity-api-gateway
+    port: 8000
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
+
+  userService:
+    name: user-service
+    image: smartcity-user-service
+    port: 8001
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
+
+  incidentService:
+    name: incident-service
+    image: smartcity-incident-service
+    port: 8002
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
+
+  dispatchService:
+    name: dispatch-service
+    image: smartcity-dispatch-service
+    port: 8005
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
+
+  notificationService:
+    name: notification-service
+    image: smartcity-notification-service
+    port: 8006
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
+
+  frontend:
+    name: frontend
+    image: smartcity-frontend
+    port: 3000
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "256Mi"
+
+database:
+  image: postgres:16-alpine
+  storage: "5Gi"
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+broker:
+  image: rabbitmq:3.13-management-alpine
+  storage: "2Gi"
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+hpa:
+  incidentService:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    cpuUtilization: 70
+  apiGateway:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    cpuUtilization: 70
+
+config:
+  environment: "production"
+  logLevel: "INFO"
+  jwtAlgorithm: "HS256"
+  jwtAccessTokenExpireMinutes: "60"
+  jwtRefreshTokenExpireDays: "30"
+  smtpHost: "smtp.gmail.com"
+  smtpPort: "587"
+  smtpUseTls: "true"
+  frontendUrl: "http://localhost"

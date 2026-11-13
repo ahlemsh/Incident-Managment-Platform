@@ -4,7 +4,7 @@
 # =============================================================================
 
 # Docker Hub org/username (overridden per member)
-registry: wissembouhamda
+registry: ahlemsh
 
 # Image tag — overridden by CI pipeline on each push
 imageTag: "1.0.0"
