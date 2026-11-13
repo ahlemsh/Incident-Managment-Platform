@@ -408,7 +408,7 @@ jobs:
               echo "  ❌ $label → $code (attendu $expected)"; FAIL=$((FAIL+1))
             fi
           }
-          BASE="http://${{ env.DOMAIN }}"
+          BASE="http://smartcity.localtest.me:9880"
           check "Frontend /"      "$BASE/"           "200"
           check "API /api/health" "$BASE/api/health" "200"
           echo "Résultat : $PASS ✅  $FAIL ❌"
