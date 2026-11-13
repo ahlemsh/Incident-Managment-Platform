@@ -70,7 +70,7 @@ spec:
             - configMapRef:
                 name: smartcity-config
             - secretRef:
-                name: smartcity-secrets
+                name: incident-secrets
           resources:
             requests:
               cpu: {{ $svc.resources.requests.cpu }}

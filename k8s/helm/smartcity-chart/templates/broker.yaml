@@ -28,27 +28,29 @@ spec:
             - name: RABBITMQ_DEFAULT_USER
               valueFrom:
                 secretKeyRef:
-                  name: smartcity-secrets
+                  name: incident-secrets
                   key: RABBITMQ_USER
             - name: RABBITMQ_DEFAULT_PASS
               valueFrom:
                 secretKeyRef:
-                  name: smartcity-secrets
+                  name: incident-secrets
                   key: RABBITMQ_PASSWORD
             - name: RABBITMQ_CONFIG_FILE
               value: /etc/rabbitmq/rabbitmq.conf
           readinessProbe:
             exec:
               command: ["rabbitmq-diagnostics", "-q", "ping"]
-            initialDelaySeconds: 20
-            periodSeconds: 10
-            timeoutSeconds: 5
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 15
+            failureThreshold: 5
           livenessProbe:
             exec:
               command: ["rabbitmq-diagnostics", "-q", "ping"]
-            initialDelaySeconds: 40
-            periodSeconds: 15
-            timeoutSeconds: 5
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 15
+            failureThreshold: 5
           resources:
             requests:
               cpu: {{ .Values.rabbitmq.resources.requests.cpu }}
