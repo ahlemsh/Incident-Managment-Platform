@@ -7,7 +7,7 @@
 # Remplacez YOUR_DOCKERHUB_USERNAME par votre login Docker Hub
 registry: "ahlemsh"
 
-imageTag: "f837569"
+imageTag: "94b1103"
 
 # Pour dev local k3d: utiliser les images locales (k3d image import)
 # au lieu d'essayer de pull depuis Docker Hub à chaque fois
