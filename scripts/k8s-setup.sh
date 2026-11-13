@@ -13,7 +13,7 @@ set -e
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLUSTER_NAME="incident-management-platform"
-NAMESPACE="smartcity"
+NAMESPACE="incident-management"
 CHART_DIR="$ROOT/k8s/helm/smartcity-chart"
 VALUES_DEV="$CHART_DIR/values-dev.yaml"
 
@@ -66,7 +66,7 @@ log "Namespace '$NAMESPACE' prêt ✅"
 
 # ── 4. Créer le Secret (depuis .env) ─────────────────────────────────────────
 log "Création des secrets Kubernetes..."
-kubectl create secret generic smartcity-secrets \
+kubectl create secret generic incident-secrets \
   --namespace "$NAMESPACE" \
   --from-literal=POSTGRES_USER="${POSTGRES_USER:-postgres}" \
   --from-literal=POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-change_me}" \
