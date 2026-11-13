@@ -290,8 +290,8 @@ jobs:
       # ── Ensure k3d cluster is running ─────────────────────────────────────
       - name: Ensure k3d cluster is running
         run: |
-          if k3d cluster list 2>/dev/null | grep -q "smartcity"; then
-            k3d cluster start smartcity 2>/dev/null || true
+          if k3d cluster list 2>/dev/null | grep -q "incident-management-platform"; then
+            k3d cluster start incident-management-platform 2>/dev/null || true
           else
             k3d cluster create --config ./k8s/cluster/k3d-config.yaml
             kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.10.1/deploy/static/provider/cloud/deploy.yaml
@@ -300,7 +300,7 @@ jobs:
               --selector=app.kubernetes.io/component=controller \
               --timeout=120s
           fi
-          kubectl config use-context k3d-smartcity
+          kubectl config use-context k3d-incident-management-platform
           kubectl wait --for=condition=ready node --all --timeout=120s
           kubectl wait --namespace kube-system \
             --for=condition=ready pod \

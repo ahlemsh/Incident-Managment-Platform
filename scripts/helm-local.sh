@@ -2,7 +2,7 @@
 set -e
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLUSTER="smartcity"
+CLUSTER="incident-management-platform"
 NAMESPACE="smartcity"
 REGISTRY="ahlemsh"
 TAG="local"

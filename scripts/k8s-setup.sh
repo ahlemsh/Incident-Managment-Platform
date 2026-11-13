@@ -12,7 +12,7 @@
 set -e
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLUSTER_NAME="smartcity"
+CLUSTER_NAME="incident-management-platform"
 NAMESPACE="smartcity"
 CHART_DIR="$ROOT/k8s/helm/smartcity-chart"
 VALUES_DEV="$CHART_DIR/values-dev.yaml"

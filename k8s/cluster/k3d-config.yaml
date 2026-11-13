@@ -1,7 +1,7 @@
 apiVersion: k3d.io/v1alpha5
 kind: Simple
 metadata:
-  name: smartcity
+  name: incident-management-platform
 servers: 1
 agents: 2
 ports:
