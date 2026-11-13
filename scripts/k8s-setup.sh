@@ -100,9 +100,9 @@ fi
 
 # Pour dev local: utiliser les images locales avec k3d image import
 # ou des images depuis GHCR après le premier push CI
-if helm list -n "$NAMESPACE" | grep -q "smartcity"; then
+if helm list -n "$NAMESPACE" | grep -q "incident"; then
   log "Mise à jour du chart..."
-  helm upgrade smartcity "$CHART_DIR" \
+  helm upgrade incident "$CHART_DIR" \
     --namespace "$NAMESPACE" \
     --values "$VALUES_DEV" \
     --set "secrets.postgresUser=${POSTGRES_USER:-postgres}" \
@@ -113,7 +113,7 @@ if helm list -n "$NAMESPACE" | grep -q "smartcity"; then
     --wait --timeout=5m
 else
   log "Installation initiale du chart..."
-  helm install smartcity "$CHART_DIR" \
+  helm install incident "$CHART_DIR" \
     --namespace "$NAMESPACE" \
     --values "$VALUES_DEV" \
     --set "secrets.postgresUser=${POSTGRES_USER:-postgres}" \

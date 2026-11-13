@@ -73,29 +73,29 @@ elif [ -n "$BUILD_SVC" ]; then
 fi
 
 # ── Débloquer Helm si pending ─────────────────────────────────────────────────
-HELM_STATUS=$(helm status smartcity -n "$NAMESPACE" -o json 2>/dev/null \
+HELM_STATUS=$(helm status incident -n "$NAMESPACE" -o json 2>/dev/null \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['info']['status'])" 2>/dev/null || echo "none")
 
 if echo "$HELM_STATUS" | grep -q "pending"; then
   warn "Release bloquée ($HELM_STATUS) — rollback automatique..."
-  LAST_OK=$(helm history smartcity -n "$NAMESPACE" -o json 2>/dev/null \
+  LAST_OK=$(helm history incident -n "$NAMESPACE" -o json 2>/dev/null \
     | python3 -c "
 import sys, json
 revs = [r for r in json.load(sys.stdin) if r['status'] == 'deployed']
 print(revs[-1]['revision'] if revs else 0)" 2>/dev/null || echo "0")
 
   if [ "$LAST_OK" != "0" ]; then
-    helm rollback smartcity "$LAST_OK" -n "$NAMESPACE"
+    helm rollback incident "$LAST_OK" -n "$NAMESPACE"
     log "Rollback vers révision $LAST_OK ✅"
   else
-    helm uninstall smartcity -n "$NAMESPACE" 2>/dev/null || true
+    helm uninstall incident -n "$NAMESPACE" 2>/dev/null || true
   fi
 fi
 
 # ── Helm upgrade ──────────────────────────────────────────────────────────────
 log "Déploiement Helm (tag=$TAG, registry=$REGISTRY)..."
 
-helm upgrade --install smartcity "$ROOT/k8s/helm/smartcity-chart" \
+helm upgrade --install incident "$ROOT/k8s/helm/smartcity-chart" \
   --namespace "$NAMESPACE" \
   --create-namespace \
   --values "$ROOT/k8s/helm/smartcity-chart/values-dev.yaml" \
