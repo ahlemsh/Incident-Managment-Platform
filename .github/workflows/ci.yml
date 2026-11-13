@@ -255,7 +255,7 @@ jobs:
   # ===========================================================================
   deploy:
     name: CD — Update image tag (GitOps)
-    runs-on: [self-hosted, Linux, WSL]
+    runs-on: [self-hosted, Linux, X64]
     needs: [build-push, build-push-frontend]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/k8s')
     steps:
