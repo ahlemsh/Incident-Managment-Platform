@@ -5,10 +5,10 @@ metadata:
 servers: 1
 agents: 2
 ports:
-  - port: 8880:80      # HTTP  — rediriger port 80  → 8880 sur le routeur
+  - port: 9880:80      # HTTP
     nodeFilters:
       - loadbalancer
-  - port: 8843:443     # HTTPS — rediriger port 443 → 8843 sur le routeur
+  - port: 9843:443     # HTTPS
     nodeFilters:
       - loadbalancer
 options:
