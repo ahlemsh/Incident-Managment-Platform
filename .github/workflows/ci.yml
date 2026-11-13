@@ -344,7 +344,7 @@ jobs:
                   - values-dev.yaml
             destination:
               server: https://kubernetes.default.svc
-              namespace: smartcity
+              namespace: incident-management
             syncPolicy:
               automated:
                 prune: true
@@ -421,7 +421,7 @@ jobs:
           echo "================================================"
           echo "  Incident Management — Déploiement ${{ steps.tag.outputs.tag }}"
           echo "================================================"
-          kubectl get pods -n smartcity
+          kubectl get pods -n incident-management
           echo ""
           echo "  Frontend : https://${{ env.DOMAIN }}/"
           echo "  API Docs : https://${{ env.DOMAIN }}/api/docs"

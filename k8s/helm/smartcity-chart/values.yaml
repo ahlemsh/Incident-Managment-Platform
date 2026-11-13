@@ -10,7 +10,7 @@ registry: ahlemsh
 imageTag: "1.0.0"
 
 # Namespace
-namespace: smartcity
+namespace: incident-management
 
 # ---------------------------------------------------------------------------
 # Ingress
