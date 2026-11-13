@@ -164,14 +164,14 @@ jobs:
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.AHLEM_DOCKERHUB_USERNAME }}
-          password: ${{ secrets.AHLEM_DOCKERHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.AHLEM_DOCKERHUB_USERNAME }}/smartcity-${{ matrix.service }}
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/smartcity-${{ matrix.service }}
           tags: |
             type=sha,prefix=,format=short
             type=raw,value=latest,enable={{is_default_branch}}
@@ -191,7 +191,7 @@ jobs:
       - name: Trivy — Scan image vulnerabilities
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: "${{ secrets.AHLEM_DOCKERHUB_USERNAME }}/smartcity-${{ matrix.service }}:${{ steps.meta.outputs.version }}"
+          image-ref: "${{ secrets.DOCKERHUB_USERNAME }}/smartcity-${{ matrix.service }}:${{ steps.meta.outputs.version }}"
           format: "table"
           exit-code: "0"
           severity: "CRITICAL,HIGH"
@@ -215,14 +215,14 @@ jobs:
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.AHLEM_DOCKERHUB_USERNAME }}
-          password: ${{ secrets.AHLEM_DOCKERHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.AHLEM_DOCKERHUB_USERNAME }}/smartcity-frontend
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/smartcity-frontend
           tags: |
             type=sha,prefix=,format=short
             type=raw,value=latest,enable={{is_default_branch}}
@@ -244,7 +244,7 @@ jobs:
       - name: Trivy — Scan frontend image
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: "${{ secrets.AHLEM_DOCKERHUB_USERNAME }}/smartcity-frontend:${{ steps.meta.outputs.version }}"
+          image-ref: "${{ secrets.DOCKERHUB_USERNAME }}/smartcity-frontend:${{ steps.meta.outputs.version }}"
           format: "table"
           exit-code: "0"
           severity: "CRITICAL,HIGH"
@@ -272,7 +272,7 @@ jobs:
       - name: Update imageTag in values-dev.yaml
         run: |
           TAG=${{ steps.tag.outputs.tag }}
-          REGISTRY=${{ secrets.AHLEM_DOCKERHUB_USERNAME }}
+          REGISTRY=${{ secrets.DOCKERHUB_USERNAME }}
           sed -i "s/^imageTag:.*/imageTag: \"${TAG}\"/" k8s/helm/smartcity-chart/values-dev.yaml
           sed -i "s/^registry:.*/registry: \"${REGISTRY}\"/" k8s/helm/smartcity-chart/values-dev.yaml
           echo "imageTag mis à jour → $TAG"
