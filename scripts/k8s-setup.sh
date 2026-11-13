@@ -64,29 +64,7 @@ log "Ingress nginx prêt ✅"
 kubectl get namespace "$NAMESPACE" &>/dev/null || kubectl create namespace "$NAMESPACE"
 log "Namespace '$NAMESPACE' prêt ✅"
 
-# ── 4. Créer le Secret (depuis .env) ─────────────────────────────────────────
-log "Création des secrets Kubernetes..."
-kubectl create secret generic incident-secrets \
-  --namespace "$NAMESPACE" \
-  --from-literal=POSTGRES_USER="${POSTGRES_USER:-postgres}" \
-  --from-literal=POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-change_me}" \
-  --from-literal=RABBITMQ_USER="${RABBITMQ_USER:-smartcity}" \
-  --from-literal=RABBITMQ_PASSWORD="${RABBITMQ_PASSWORD:-change_me}" \
-  --from-literal=JWT_SECRET_KEY="${JWT_SECRET_KEY:-change_me}" \
-  --from-literal=JWT_ALGORITHM="HS256" \
-  --from-literal=JWT_ACCESS_TOKEN_EXPIRE_MINUTES="60" \
-  --from-literal=JWT_REFRESH_TOKEN_EXPIRE_DAYS="30" \
-  --from-literal=SMTP_USERNAME="${SMTP_USERNAME:-}" \
-  --from-literal=SMTP_PASSWORD="${SMTP_PASSWORD:-}" \
-  --from-literal=SMTP_FROM_EMAIL="${SMTP_FROM_EMAIL:-}" \
-  --from-literal=GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-}" \
-  --from-literal=GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-}" \
-  --from-literal=SUPABASE_URL="${SUPABASE_URL:-}" \
-  --from-literal=SUPABASE_SERVICE_KEY="${SUPABASE_SERVICE_KEY:-}" \
-  --dry-run=client -o yaml | kubectl apply -f -
-log "Secrets créés ✅"
-
-# ── 5. Déployer avec Helm ────────────────────────────────────────────────────
+# ── 4. Déployer avec Helm ────────────────────────────────────────────────────
 log "Déploiement du chart Helm..."
 
 # Récupérer le GITHUB_USERNAME depuis values-dev.yaml ou demander
